@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horzen — Turn errors into clear bug reports</title>
+<meta name="description" content="Turn a stack trace or error message into a bug report. Check the evidence, fill in missing details and export Markdown.">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><script defer src="app.js"></script><script defer src="waves.js"></script></head>
+<body id="top">
+<header><div class="wrap row">
+<a class="brand" href="#top"><img src="mark.svg" alt="">Horzen</a>
+<nav id="links"><a href="#product" data-ru="Продукт">Product</a><a href="#guide" data-ru="Как работает">How it works</a><a href="#assistant" data-ru="Редактор">Playground</a><a href="#faq">FAQ</a></nav>
+<div class="tools"><button id="theme" aria-label="Light theme" title="Theme" aria-pressed="false" data-icon="sun"></button>
+<button id="lang" aria-label="Language" title="English / Русский"><b>EN</b><span data-icon="down"></span></button>
+<a class="btn white" href="#waitlist"><span data-ru="Хочу доступ">Get early access</span><span data-icon="up"></span></a>
+<button id="menu" aria-label="Menu" aria-expanded="false" data-icon="menu"></button></div></div></header>
+<main>
+<section class="hero">
+<div class="sky"><canvas id="waves" aria-hidden="true"></canvas></div>
+<div class="pitch wrap">
+<a class="badge" href="#assistant"><i></i><span data-ru="Открытое демо">Developer preview</span><span data-icon="next"></span></a>
+<h1 data-ru="Из ошибок в<br><em>ясные баг-репорты.</em>">Turn errors into<br><em>clear bug reports.</em></h1>
+<p data-ru="Вставьте лог или стек вызовов. Horzen соберёт факты, отметит пробелы и подготовит отчёт для команды.">Paste a stack trace or log. Horzen pulls out the evidence, flags missing details, and drafts a report your team can use.</p>
+<div class="actions"><a class="btn" href="#assistant"><span data-ru="Попробовать">Try the demo</span><span data-icon="arrow"></span></a><a class="btn ghost" href="#guide"><span data-icon="play"></span><span data-ru="Как работает">How it works</span></a></div>
+</div>
+</section>
+<section class="wrap" id="product">
+<div class="shell"><div class="pane left">
+<div class="panelHead"><span data-icon="terminal"></span><b data-ru="Лог ошибки">Error log</b>
+<label class="chooser"><span id="symbol">JS</span><select id="cases" aria-label="Example"><option>JavaScript</option><option>Upload API</option><option>Catalog API</option></select><span data-icon="down"></span></label></div>
+<div id="source"></div></div>
+<div class="bridge"><img src="mark.svg" alt=""></div>
+<div class="pane right">
+<div class="panelHead"><span data-icon="doc"></span><b data-ru="Баг-репорт">Bug report</b><button id="copySample" title="Copy Markdown" aria-label="Copy Markdown" data-icon="copy"></button><button class="export" title="Export Markdown" aria-label="Export Markdown" data-icon="download"></button></div>
+<div id="report"></div></div>
+<div class="dock">
+<button id="replay" data-icon="replay"><span data-ru="Повторить">Replay</span></button>
+<div id="device"><button aria-pressed="true" data-icon="web" aria-label="Web"></button><button aria-pressed="false" data-icon="phone" aria-label="Mobile"></button></div>
+<a href="#assistant" id="edit"><span data-ru="Править отчёт">Edit report</span><span data-icon="arrow"></span></a>
+</div></div>
+</section>
+<section class="wrap space" id="guide"><small data-ru="Процесс">How it works</small><h2 data-ru="От лога до задачи">From stack trace to ticket.</h2><div id="steps"></div></section>
+<section class="wrap space" id="assistant"><h2 data-ru="Попробуйте <em>свой лог.</em>">Try <em>your own log.</em></h2>
+<p data-ru="Локальное демо по правилам. Данные остаются в браузере. Удалите секреты перед вставкой.">This demo uses local rules. Your logs stay in this browser. Remove secrets before pasting.</p>
+<div class="examples"><label><span data-icon="search"></span><input type="search" id="search" aria-label="Search sample logs"></label><div id="matches"></div></div>
+<div class="editor"><div><h3 data-ru="Сообщение об ошибке">Error message</h3><textarea id="input" maxlength="12000" aria-label="Error message" spellcheck="false"></textarea><div class="row"><button class="btn" id="build" data-ru="Создать отчёт">Build report</button><label class="file"><span data-ru="Загрузить лог">Import log</span><input id="file" type="file" accept=".txt,.log,.json,.md"></label></div></div>
+<div><h3 data-ru="Черновик Markdown">Markdown draft</h3><textarea id="output" aria-label="Markdown draft"></textarea><div class="row"><button class="btn" id="copy" data-ru="Копировать">Copy report</button><button class="export" data-icon="download"><span data-ru="Скачать .md">Export .md</span></button></div></div></div><p id="status" role="status"></p></section>
+<section id="faq" class="wrap space"><h2 data-ru="Частые вопросы">Developer FAQ.</h2><div id="questions"></div></section>
+<section id="waitlist"><div class="wrap"><h2 data-ru="Ранний доступ к Horzen">Get early access to Horzen.</h2><p data-ru="Чтобы запросить приглашение, отправьте нам письмо.">Send us an email to request an invite for your team.</p><a class="btn" id="mail"><span data-ru="Написать нам">Request an invite</span><span data-icon="up"></span></a></div></section>
+</main><footer class="wrap row"><a href="#top" class="brand"><img src="mark.svg" alt="">Horzen</a><a id="email"></a><button id="motion" aria-pressed="true" data-icon="activity"><span data-ru="Анимация">Motion</span></button><a href="#top" data-ru="Наверх ↑">Back to top ↑</a></footer>
+</body></html>
