@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id)
 const icons={
+ close:'M6 6l12 12M18 6 6 18',expand:'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5',lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3',
  next:'M9 5l7 7-7 7',terminal:'M4 5l6 6-6 6M12 18h9',doc:'M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h5',copy:'M9 9h12v12H9zM5 15H3V3h12v2',check:'M4 12l5 5L20 6',replay:'M3 4v6h6M3 10a9 9 0 1 1 1 7',activity:'M2 12h5l3-8 4 16 3-8h5',
 
  sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
@@ -200,37 +201,72 @@ function showScreen(i){
  view=i
  const [file,en,r,caption,description]=screens[i]
  group('views',i)
+ $('views').style.setProperty('--page',i)
+ $('photoTitle').textContent=tr(en,r)
+ $('count').textContent=(i+1)+' / '+screens.length
  $('shot').alt=tr(en,r)
  $('shot').src=file+'.png'
  $('screen').ariaLabel=tr('Enlarge ','Увеличить — ')+tr(en,r)
  $('caption').textContent=tr(caption,description)
  animate($('shot'),[{opacity:.35,transform:'translateY(9px)'},{opacity:1,transform:'none'}],430)
 }
-$('screen').onclick=()=>{
+function syncZoom(){
  $('large').src=$('shot').src
  $('large').alt=$('shot').alt
  $('zoom').ariaLabel=$('shot').alt
- $('zoom').showModal()
- $('large').parentElement.scrollLeft=0
+ $('large').parentElement.scrollTo(0,0)
+ animate($('large'),[{opacity:.45},{opacity:1}],280)
 }
+$('screen').onclick=()=>{syncZoom();$('zoom').showModal()}
 $('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()}
-const excerpt='POST /checkout   500\nuser=demo@example.com\ntoken=example_only'
-function maskExample(active){
- $('redact').setAttribute('aria-pressed',active)
- $('redact').textContent=active?tr('Show sample input','Показать исходный пример'):tr('Mask sample data','Скрыть данные')
- $('excerpt').textContent=active?scrub(excerpt):excerpt
- animate($('excerpt'),[{opacity:.3},{opacity:1}],350)
+function cycle(delta){
+ showScreen((view+delta+screens.length)%screens.length)
+ if($('zoom').open)syncZoom()
+ else $('views').children[view].focus({preventScroll:true})
 }
-$('redact').onclick=()=>maskExample($('redact').getAttribute('aria-pressed')!=='true')
+$('prevShot').onclick=()=>cycle(-1)
+$('nextShot').onclick=()=>cycle(1)
+$('views').onkeydown=$('zoom').onkeydown=e=>{
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault()
+  cycle(e.key==='ArrowRight'?1:-1)
+ }
+}
+const excerpt=['POST /checkout    500','duration=184ms','user=demo@example.com','token=example_only','source=cart.ts:47:12']
+function maskExample(active){
+ $('redact').hidden=false
+ $('redact').setAttribute('aria-checked',active)
+ let changed=0
+ $('excerpt').replaceChildren(...excerpt.map((line,i)=>{
+  const row=document.createElement('span')
+  row.dataset.num=i+1
+  const masked=scrub(line)
+  const first=line.indexOf('=')+1
+  const value=document.createElement('mark')
+  value.textContent=(active?masked:line).slice(first)
+  if(masked!==line){
+   changed++
+   value.className=active?'safe':'exposed'
+   animate(value,[{opacity:.2,filter:'blur(5px)'},{opacity:1,filter:'none'}],320)
+  }
+  row.append(line.slice(0,first),value)
+  return row
+ }))
+ $('maskStatus').innerHTML=icon(active?'lock':'activity')+(active?tr(changed+' fields masked','Скрыто полей — '+changed):tr('Original sample','Исходный пример'))
+}
+$('redact').onclick=()=>maskExample($('redact').getAttribute('aria-checked')!=='true')
 function tourLabels(){
+ $('prevShot').ariaLabel=tr('Previous screen','Предыдущий экран')
+ $('nextShot').ariaLabel=tr('Next screen','Следующий экран')
+ $('closeShot').ariaLabel=tr('Close','Закрыть')
  $('views').replaceChildren(...screens.map(([,en,r],i)=>{
   const button=document.createElement('button')
-  button.innerHTML=icon(['grid','code','doc'][i])+tr(en,r)
+  button.innerHTML='<span>0'+(i+1)+'</span>'+tr(en,r)
   button.onclick=()=>showScreen(i)
   return button
  }))
  showScreen(view)
- maskExample($('redact').getAttribute('aria-pressed')==='true')
+ maskExample($('redact').getAttribute('aria-checked')==='true')
  $('scenarios').replaceChildren(...titles.map(([en,r],i)=>{
   const button=document.createElement('button')
   button.innerHTML='<small>'+['TypeError','HTTP 413','HTTP 503'][i]+'</small><strong>'+tr(en,r)+'</strong>'+icon('arrow')
