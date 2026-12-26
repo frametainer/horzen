@@ -273,17 +273,23 @@ html:has(#zoom[open]){overflow:hidden}
 .light{--s0:#007d98;--s1:#7650db;--s2:#d63263}
 #library{padding-bottom:0}
 .monitor{margin-top:38px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(120deg,#487fff09,transparent 55%),var(--paper);padding:28px 34px 10px;box-shadow:0 20px 60px #00133626;font-variant-numeric:tabular-nums}
-.monitorHead,#peaks button,#inspect span,#scenarios b,#scenarios span,#peaks button span{display:flex;align-items:center;gap:9px}
+.monitorHead,#peaks button,#inspect span,#scenarios b,#scenarios span{display:flex;align-items:center;gap:9px}
 .monitorHead{justify-content:space-between}
 .monitorHead strong{font-size:18px;letter-spacing:-.035em}
 .monitorHead strong svg{width:23px;color:var(--blue)}
 .monitor time,.scale,.times{font-size:13px;color:var(--muted)}
-#peaks{display:flex;flex-wrap:wrap;gap:10px 28px;margin:18px 0 32px}
-#peaks button{font-size:14px;color:var(--muted);border-bottom:2px solid transparent;padding:7px 0}
-#peaks button:hover,#peaks [aria-pressed=true]{color:var(--ink);border-color:var(--accent)}
-#peaks strong{color:var(--accent);font-size:18px}
-#peaks time{font-size:12px}
-#peaks span:before,#inspect span:before,#scenarios span:before{content:'';height:7px;width:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+#peaks{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:620px;margin:20px 0 32px;padding:4px;border-radius:15px;border:1px solid var(--line);background:var(--bg);--step:0;--tone:var(--s0)}
+#peaks:has(:nth-child(2)[aria-pressed=true]){--step:1;--tone:var(--s1)}
+#peaks:has(:nth-child(3)[aria-pressed=true]){--step:2;--tone:var(--s2)}
+#peaks:before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/3);border-radius:11px;opacity:0;transform:translateX(calc(100% * var(--step)));background:color-mix(in srgb,var(--tone) 11%,var(--paper));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone) 35%,transparent);transition:transform .36s var(--ease),opacity .16s,background-color .32s,box-shadow .32s}
+#peaks:has([aria-pressed=true]):before{opacity:1}
+#peaks button{position:relative;justify-content:center;padding:12px 0;border-radius:11px;color:var(--muted);font-size:14px;font-weight:550;letter-spacing:-.02em}
+#peaks button:hover{background:var(--tint);color:var(--ink)}
+#peaks [aria-pressed=true]{color:var(--ink)}
+#peaks svg{color:var(--accent);width:46px;height:20px;transition:transform .32s var(--ease)}
+#peaks button:hover svg{transform:scaleY(1.18)}
+#peaks strong{color:var(--accent);font-size:12px;padding:2px 7px;border-radius:6px;background:color-mix(in srgb,var(--accent) 12%,transparent)}
+#inspect span:before,#scenarios span:before{content:'';height:7px;width:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
 #plot{height:clamp(205px,20vw,265px);margin:0 8px 53px 36px;position:relative;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 25%;border-bottom:1px solid var(--line)}
 #curves,#seek{position:absolute;inset:0;width:100%;height:100%;margin:0}
 #seek{opacity:0;cursor:crosshair}
@@ -307,9 +313,12 @@ html:has(#zoom[open]){overflow:hidden}
 .monitor{padding:18px 14px 4px;margin-top:23px;border-radius:14px}
 .monitorHead strong{font-size:14px}.monitorHead strong svg{display:none}
 .monitorHead time,.scale,.times{font-size:10px}
-#peaks{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-#peaks button{flex-direction:column;gap:2px;font-size:12px}
-#peaks button span{gap:5px}
+#peaks button{gap:5px;font-size:12px}
+#peaks strong{padding:1px 4px;font-size:11px}
+@media(max-width:560px){
+#peaks button{display:grid;grid-template-columns:auto auto;gap:4px;justify-items:center;padding:8px 0;font-size:clamp(10px,3vw,12px)}
+#peaks svg{grid-column:1/-1;width:54px}
+}
 #plot{margin:0 0 42px 22px}.scale{right:calc(100% + 6px)}
 #plot{margin-bottom:86px}
 #inspect{display:flex;justify-content:space-between;align-items:center;top:calc(100% + 37px);left:-22px!important;width:calc(100% + 22px);font-size:11px;padding:8px 3px;background:none;box-shadow:none;border:0}
@@ -374,14 +383,10 @@ html:has(#zoom[open]){overflow:hidden}
 .editor .export{font-size:12px;gap:5px;padding:5px}
 #rendered h3{font-size:20px}
 }
-.still #mode:before{transition:none}
+.still #peaks:before,.still #mode:before{transition:none}
 
-/* Drift the rendered background without repainting the canvas each frame. */
-#waves{animation:drift 11s ease-in-out alternate infinite;transform-origin:center 65%}
-@keyframes drift{from{transform:translate3d(-1%,0,0) scale(1.04)}to{transform:translate3d(1%,-2%,0) scale(1.12)}}
 #cursor{transition:left .09s linear}
 #cursor i{transition:bottom .09s linear}
 #inspect{backdrop-filter:none}
 #seek:active{cursor:grabbing}
 #peaks button:active,.editor button:active{transform:scale(.97)}
-@media(prefers-reduced-motion:reduce){#waves{animation:none}}

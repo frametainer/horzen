@@ -345,9 +345,7 @@ const counts=[
 ]
 const peaks=counts.map(series=>series.indexOf(Math.max(...series)))
 const minuteLabel=i=>new Date((510+i)*60000).toISOString().slice(11,16)
-function eventGraph(){
- const defs=[],paths=[]
- counts.forEach((series,k)=>{
+const signalPaths=counts.map(series=>{
   const y=i=>240-3*series[i]
   let d='M0 '+y(0)
   for(let i=1;i<series.length;i++){
@@ -355,6 +353,11 @@ function eventGraph(){
    const slope=j=>(series[j+1]-series[j])*(series[j]-series[j-1])>0?(y(j+1)-y(j-1))/5:0
    d+=' C'+(mid-2)+' '+(y(i-1)+slope(i-1))+' '+(mid+2)+' '+(y(i)-slope(i))+' '+i*16+' '+y(i)
   }
+  return d
+})
+function eventGraph(){
+ const defs=[],paths=[]
+ signalPaths.forEach((d,k)=>{
   defs.push('<linearGradient id="fade'+k+'" x2="0" y2="1"><stop stop-color="var(--s'+k+')" stop-opacity=".38"/><stop offset="1" stop-color="var(--s'+k+')" stop-opacity=".015"/></linearGradient>')
   paths.push('<path d="'+d+' V240 H0Z" fill="url(#fade'+k+')" stroke="none"/><path d="'+d+'" stroke="var(--s'+k+')" vector-effect="non-scaling-stroke" stroke-width="2.7"/>')
  })
@@ -395,8 +398,10 @@ function chartLabels(){
  $('peaks').replaceChildren(...signals.map((signal,n)=>{
   const b=document.createElement('button')
   b.style.setProperty('--accent','var(--s'+n+')')
-  b.innerHTML='<span>'+signal+'</span><strong>'+counts[n][peaks[n]]+'</strong><time>'+minuteLabel(peaks[n])+'</time>'
-  b.title=tr('Jump to peak','К пику ошибок')
+  const peak=counts[n][peaks[n]]
+  b.innerHTML='<svg viewBox="0 -8 960 264" preserveAspectRatio="none" aria-hidden="true"><path d="'+signalPaths[n]+'" vector-effect="non-scaling-stroke"/></svg><span>'+signal+'</span><strong>'+peak+'</strong>'
+  b.title=tr('Jump to peak','К пику ошибок')+' · '+minuteLabel(peaks[n])+' UTC'
+  b.ariaLabel=signal+' '+peak+' · '+b.title
   b.onclick=()=>pinMinute(peaks[n])
   return b
  }))
