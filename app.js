@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id)
 const icons={
+ upload:'M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6',
  close:'M6 6l12 12M18 6 6 18',expand:'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5',lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3',
  next:'M9 5l7 7-7 7',terminal:'M4 5l6 6-6 6M12 18h9',doc:'M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h5',copy:'M9 9h12v12H9zM5 15H3V3h12v2',check:'M4 12l5 5L20 6',replay:'M3 4v6h6M3 10a9 9 0 1 1 1 7',activity:'M2 12h5l3-8 4 16 3-8h5',
 
@@ -67,13 +68,81 @@ function suggestion(text){
  const check=checks.find(row=>row[0].test(text))
  return check?check[ru?2:1]:tr('Collect logs immediately before the failure and verify the affected build.','Соберите логи перед сбоем и уточните версию сборки.')
 }
+function paintLog(){
+ const lines=$('input').value.split('\n')
+ $('lines').textContent=tr('Lines','Строки')+'  '+lines.length
+ const paint=$('paint')
+ if(lines.length>200){
+  paint.textContent=$('input').value+'\u200b'
+  $('input').onscroll()
+  return
+ }
+ const fragment=document.createDocumentFragment()
+ lines.forEach((line,i)=>{
+  const row=document.createElement('span')
+  row.className=i===0?'fault':/^\s+at /.test(line)?'frame':''
+  line.split(/(\b[45]\d\d\b|[\w.-]+:\d+:\d+|\bPOST\b|\bGET\b)/g).forEach((part,n)=>{
+   const piece=document.createElement(n%2?'mark':'span')
+   piece.textContent=part
+   row.append(piece)
+  })
+  fragment.append(row)
+  if(i<lines.length-1)fragment.append('\n')
+ })
+ paint.replaceChildren(fragment,'\u200b')
+ $('input').onscroll()
+}
+$('input').onscroll=()=>{$('paint').scrollTop=$('input').scrollTop}
+function preview(){
+ const doc=$('rendered')
+ doc.replaceChildren()
+ const text=$('output').value.trim()
+ if(!text){
+  doc.innerHTML=icon('doc')
+  doc.append(tr('Build a report to preview it here.','Создайте отчёт для просмотра.'))
+  return
+ }
+ if(text.length>24000||text.split('\n',501).length>500){
+  const plain=document.createElement('code')
+  plain.textContent=text
+  doc.append(plain)
+  return
+ }
+ for(const line of text.split('\n')){
+  if(!line.trim())continue
+  const tag=line.startsWith('# ')?'h3':line.startsWith('## ')?'h4':line.startsWith('>')?'code':line.startsWith('**')?'aside':'p'
+  const node=document.createElement(tag)
+  node.textContent=line.replace(/^(?:#{1,2} |> ?)/,'').replace(/^\*\*(.+?)\*\* /,'$1 · ').replace(/^- \[ \] /,'☐  ')
+  doc.append(node)
+ }
+}
+function setMode(i){
+ group('mode',i)
+ $('rendered').hidden=!!i
+ $('output').hidden=!i
+ if(!i)preview()
+ const target=i?$('output'):$('rendered')
+ animate(target,[{opacity:.4,transform:'translateY(5px)'},{opacity:1,transform:'none'}],260)
+}
+Array.from($('mode').children,(b,i)=>b.onclick=()=>setMode(i))
+function refreshEditor(){
+ paintLog()
+ preview()
+ $('copy').disabled=$('editorExport').disabled=!$('output').value.trim()
+}
+$('output').oninput=()=>{$('copy').disabled=$('editorExport').disabled=!$('output').value.trim()}
 function build(){
- animate($('output'),[{boxShadow:'0 0 0 2px #239cff',opacity:.45},{boxShadow:'0 0 0 12px transparent',opacity:1}],680)
- $('output').value=draft($('input').value)
+ if($('output').value.trim()&&$('output').value!==draft($('input').value)&&!confirm(tr('Replace your edited draft?','Заменить отредактированный отчёт?')))return
+  $('output').value=draft($('input').value)
+ refreshEditor()
+ setMode(0)
+ $('rendered').scrollTop=0
+ animate($('build').lastElementChild,[{transform:'none'},{transform:'translateX(8px)'},{transform:'none'}],400)
+ animate($('rendered'),[{clipPath:'inset(0 0 100%)'},{clipPath:'inset(0)'}],440)
  $('status').textContent=$('output').value?tr('Draft ready. Review the details before sharing.','Черновик готов. Проверьте данные перед отправкой.'):tr('Paste an error first.','Сначала вставьте ошибку.')
 }
 $('build').onclick=build
-$('input').oninput=()=>{$('output').value='';$('status').textContent=''}
+$('input').oninput=()=>{$('output').value='';$('status').textContent='';refreshEditor()}
 $('file').onchange=async e=>{
  const file=e.target.files[0];if(!file)return
  e.target.value=''
@@ -82,8 +151,8 @@ $('file').onchange=async e=>{
 }
 $('copy').onclick=async()=>{
  if(!$('output').value.trim())return build()
- try{await navigator.clipboard.writeText($('output').value);$('status').textContent=tr('Copied.','Скопировано.')}
- catch{$('output').select();$('status').textContent=tr('Press Ctrl+C or ⌘C to copy.','Нажмите Ctrl+C или ⌘C.')}
+ try{await navigator.clipboard.writeText($('output').value);$('copy').firstElementChild.innerHTML=icon('check');setTimeout(()=>$('copy').firstElementChild.innerHTML=icon('copy'),1600);$('status').textContent=tr('Copied.','Скопировано.')}
+ catch{setMode(1);$('output').select();$('status').textContent=tr('Press Ctrl+C or ⌘C to copy.','Нажмите Ctrl+C или ⌘C.')}
 }
 document.querySelectorAll('.export').forEach(btn=>btn.onclick=()=>{
  const content=btn.closest('.shell')?draft(samples[index][0]):$('output').value
@@ -126,7 +195,7 @@ function select(i,load=true){
  const raw=samples[i][0]
  const check=suggestion(raw)
  $('report').innerHTML=`<div class="tags"><span>${['TypeError','HTTP 413','HTTP 503'][i]}</span> HZ-10${i+4}</div><h3>${samples[i][ru?2:1]}</h3><b>${tr('Observed behavior','Наблюдение')}</b><p>${observed[i][+ru]}</p><b>${tr('What to check','Что проверить')}</b><p>${check}</p>`
- if(load){$('input').value=raw;$('output').value=draft(raw);$('status').textContent=''}
+ if(load){$('input').value=raw;$('output').value=draft(raw);$('status').textContent='';refreshEditor();setMode(0);$('rendered').scrollTop=0}
 }
 function modified(){
  const raw=$('input').value
@@ -146,14 +215,14 @@ $('copySample').onclick=async()=>{
   await navigator.clipboard.writeText(draft(samples[index][0]))
   $('copySample').innerHTML=icon('check')
   setTimeout(()=>$('copySample').innerHTML=icon('copy'),1600)
- }catch{if(!loadExample(index))return;location.hash='assistant';$('output').select()}
+ }catch{if(!loadExample(index))return;location.hash='assistant';setMode(1);$('output').select()}
 }
 const reveal=new IntersectionObserver(entries=>{
  for(const e of entries)if(e.isIntersecting){
-  animate(e.target,[{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],720)
+  animate(e.target,[{opacity:.45,transform:'translateY(12px)'},{opacity:1,transform:'none'}],440)
   reveal.unobserve(e.target)
  }
-},{threshold:.08})
+},{threshold:0,rootMargin:"90px"})
 document.querySelectorAll('.space,#waitlist').forEach(s=>reveal.observe(s))
 $('questions').addEventListener('click',e=>{
  const d=e.target.closest('details')
@@ -196,6 +265,16 @@ const screens=[
  ['trace','Trace explorer','Стек вызовов','Jump from the failed checkout to getTotal in cart.ts, line 47.','Находим место сбоя в функции getTotal — строка 47 файла cart.ts.'],
  ['report','Report editor','Редактор отчёта','Add verified reproduction steps and expected behavior before copying the report.','Добавляем проверенные шаги и ожидаемое поведение перед копированием отчёта.']
 ]
+const warmGallery=new IntersectionObserver(([entry],observer)=>{
+ if(!entry.isIntersecting)return
+ observer.disconnect()
+ for(const [file] of screens.slice(1)){
+  const img=new Image()
+  img.src=file+'.png?v=79605eb-1'
+  img.decode().catch(()=>{})
+ }
+},{rootMargin:'500px'})
+warmGallery.observe($('tour'))
 let view=0
 function showScreen(i){
  view=i
@@ -205,17 +284,19 @@ function showScreen(i){
  $('photoTitle').textContent=tr(en,r)
  $('count').textContent=(i+1)+' / '+screens.length
  $('shot').alt=tr(en,r)
- $('shot').src=file+'.png'
+ $('shot').src=file+'.png?v=79605eb-1'
  $('screen').ariaLabel=tr('Enlarge ','Увеличить — ')+tr(en,r)
  $('caption').textContent=tr(caption,description)
- animate($('shot'),[{opacity:.35,transform:'translateY(9px)'},{opacity:1,transform:'none'}],430)
+ $('shot').getAnimations().forEach(a=>a.cancel())
+ animate($('shot'),[{opacity:.76,transform:'translateY(4px)'},{opacity:1,transform:'none'}],430)
 }
 function syncZoom(){
  $('large').src=$('shot').src
  $('large').alt=$('shot').alt
  $('zoom').ariaLabel=$('shot').alt
  $('large').parentElement.scrollTo(0,0)
- animate($('large'),[{opacity:.45},{opacity:1}],280)
+ $('large').getAnimations().forEach(a=>a.cancel())
+ animate($('large'),[{opacity:.75},{opacity:1}],280)
 }
 $('screen').onclick=()=>{syncZoom();$('zoom').showModal()}
 $('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()}
@@ -255,7 +336,75 @@ function maskExample(active){
  $('maskStatus').innerHTML=icon(active?'lock':'activity')+(active?tr(changed+' fields masked','Скрыто полей — '+changed):tr('Original sample','Исходный пример'))
 }
 $('redact').onclick=()=>maskExample($('redact').getAttribute('aria-checked')!=='true')
+// Sample event counts per minute, 08:30–09:30 UTC (inclusive).
+const signals=['TypeError','HTTP 413','HTTP 503']
+const counts=[
+ [4,3,5,4,3,5,6,5,5,9,14,42,60,38,18,13,12,10,7,6,5,3,3,5,6,4,6,7,10,18,38,46,29,14,9,7,7,6,4,4,5,7,6,4,6,8,9,17,14,9,6,5,6,8,9,14,31,23,10,6,5],
+ [2,3,2,2,4,4,3,3,4,4,6,13,21,16,11,7,6,4,4,3,3,2,3,5,4,3,4,5,6,8,13,23,20,16,14,9,6,4,3,3,4,5,6,14,35,51,33,25,23,16,10,8,5,6,4,9,16,10,5,3,2],
+ [7,5,4,5,8,6,4,6,7,7,9,22,37,28,13,10,8,7,7,5,4,6,8,10,7,7,9,12,19,30,63,74,48,29,25,18,12,10,12,9,7,6,6,8,12,25,18,13,10,7,9,7,6,9,12,26,49,54,26,16,13]
+]
+const peaks=counts.map(series=>series.indexOf(Math.max(...series)))
+const minuteLabel=i=>new Date((510+i)*60000).toISOString().slice(11,16)
+function eventGraph(){
+ const defs=[],paths=[]
+ counts.forEach((series,k)=>{
+  const y=i=>240-3*series[i]
+  let d='M0 '+y(0)
+  for(let i=1;i<series.length;i++){
+   const mid=i*16-8
+   const slope=j=>(series[j+1]-series[j])*(series[j]-series[j-1])>0?(y(j+1)-y(j-1))/5:0
+   d+=' C'+(mid-2)+' '+(y(i-1)+slope(i-1))+' '+(mid+2)+' '+(y(i)-slope(i))+' '+i*16+' '+y(i)
+  }
+  defs.push('<linearGradient id="fade'+k+'" x2="0" y2="1"><stop stop-color="var(--s'+k+')" stop-opacity=".38"/><stop offset="1" stop-color="var(--s'+k+')" stop-opacity=".015"/></linearGradient>')
+  paths.push('<path d="'+d+' V240 H0Z" fill="url(#fade'+k+')" stroke="none"/><path d="'+d+'" stroke="var(--s'+k+')" vector-effect="non-scaling-stroke" stroke-width="2.7"/>')
+ })
+ return '<svg class="eventGraph" viewBox="0 0 960 240" preserveAspectRatio="none" aria-hidden="true"><defs>'+defs.join('')+'</defs>'+paths.join('')+'</svg>'
+}
+let pinned=peaks[2],inspected
+$('inspect').innerHTML='<b></b>'+signals.map((s,n)=>'<span style="--accent:var(--s'+n+')">'+s+'<strong></strong></span>').join('')
+const values=$('inspect').querySelectorAll('strong')
+function inspectMinute(i){
+ if(inspected===i)return
+ inspected=i
+ const x=i/60*100
+ $('plot').style.setProperty('--point',x+'%')
+ $('inspect').style.left='clamp(0px,calc('+x+'% + 14px),100% - 142px)'
+ if(x>54)$('inspect').style.left='max(0px,calc('+x+'% - 156px))'
+ $('inspect').firstElementChild.textContent=minuteLabel(i)+' UTC'
+ values.forEach((el,n)=>el.textContent=counts[n][i])
+ Array.from($('cursor').children,(dot,n)=>dot.style.bottom=counts[n][i]*1.25+'%')
+}
+function pinMinute(i){
+ pinned=i
+ $('seek').value=i
+ $('seek').setAttribute('aria-valuetext',minuteLabel(i)+' UTC, '+signals.map((s,n)=>s+' '+counts[n][i]).join(', '))
+ inspectMinute(i)
+ group('peaks',peaks.indexOf(i))
+}
+$('curves').innerHTML=eventGraph()
+$('seek').oninput=e=>pinMinute(+e.target.value)
+$('seek').onpointermove=e=>{
+ if(e.pointerType!=='mouse'||e.buttons)return
+ const rect=e.currentTarget.getBoundingClientRect()
+ inspectMinute(Math.round(Math.min(1,Math.max(0,(e.clientX-rect.left)/rect.width))*60))
+}
+$('seek').onpointerleave=()=>inspectMinute(pinned)
+$('seek').onfocus=()=>inspectMinute(pinned)
+function chartLabels(){
+ $('seek').ariaLabel=tr('Errors per minute','Ошибок в минуту')
+ $('peaks').replaceChildren(...signals.map((signal,n)=>{
+  const b=document.createElement('button')
+  b.style.setProperty('--accent','var(--s'+n+')')
+  b.innerHTML='<span>'+signal+'</span><strong>'+counts[n][peaks[n]]+'</strong><time>'+minuteLabel(peaks[n])+'</time>'
+  b.title=tr('Jump to peak','К пику ошибок')
+  b.onclick=()=>pinMinute(peaks[n])
+  return b
+ }))
+ pinMinute(pinned)
+}
+
 function tourLabels(){
+ chartLabels()
  $('prevShot').ariaLabel=tr('Previous screen','Предыдущий экран')
  $('nextShot').ariaLabel=tr('Next screen','Следующий экран')
  $('closeShot').ariaLabel=tr('Close','Закрыть')
@@ -269,9 +418,11 @@ function tourLabels(){
  maskExample($('redact').getAttribute('aria-checked')==='true')
  $('scenarios').replaceChildren(...titles.map(([en,r],i)=>{
   const button=document.createElement('button')
-  button.innerHTML='<small>'+['TypeError','HTTP 413','HTTP 503'][i]+'</small><strong>'+tr(en,r)+'</strong>'+icon('arrow')
+  button.style.setProperty('--accent','var(--s'+i+')')
+  button.innerHTML='<time>'+minuteLabel(peaks[i])+'</time><span>'+signals[i]+'</span><strong>'+tr(en,r)+'</strong><b>'+tr('Open log','Открыть лог')+icon('arrow')+'</b>'
   button.onclick=()=>{
    if(!loadExample(i))return
+   pinMinute(peaks[i])
    $('assistant').scrollIntoView()
    $('input').focus({preventScroll:true})
   }
@@ -290,5 +441,5 @@ function translate(){
  $('steps').innerHTML=steps.map((s,i)=>`<article><b>0${i+1}</b><div class="mini" aria-hidden="true">${icon(['terminal','search','doc'][i])}<div>${['TypeError','cart.ts:47:12','HZ-104.md'][i]}<div class="streak"></div></div></div><h3>${s[k]}</h3><p>${s[k+1]}</p></article>`).join('')
  $('questions').innerHTML=faq.map(s=>`<details><summary>${s[k]}</summary><p>${s[k+1]}</p></details>`).join('')
 }
-$('lang').onclick=()=>{const unchanged=$('output').value===draft($('input').value);ru=!ru;translate();select(index,false);if(unchanged)$('output').value=draft($('input').value);$('status').textContent=''}
+$('lang').onclick=()=>{const unchanged=$('output').value===draft($('input').value);ru=!ru;translate();select(index,false);if(unchanged)$('output').value=draft($('input').value);refreshEditor();$('status').textContent=''}
 translate();select(0)

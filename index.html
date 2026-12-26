@@ -4,11 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Horzen — Turn errors into clear bug reports</title>
 <meta name="description" content="Turn a stack trace or error message into a bug report. Check the evidence, fill in missing details and export Markdown.">
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=ca9afb6-2"><script defer src="app.js?v=ca9afb6-2"></script><script defer src="waves.js"></script></head>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=79605eb-1"><script defer src="app.js?v=79605eb-1"></script><script defer src="waves.js?v=79605eb-1"></script></head>
 <body id="top">
 <header><div class="wrap row">
 <a class="brand" href="#top"><img src="mark.svg" alt="">Horzen</a>
-<nav id="links"><a href="#product" data-ru="Продукт">Product</a><a href="#tour" data-ru="Платформа">Platform</a><a href="#guide" data-ru="Как работает">How it works</a><a href="#assistant" data-ru="Редактор">Playground</a><a href="#faq">FAQ</a></nav>
+<nav id="links"><a href="#product" data-ru="Продукт">Product</a><a href="#tour" data-ru="Платформа">Platform</a><a href="#library" data-ru="Сбои">Incidents</a><a href="#assistant" data-ru="Редактор">Playground</a><a href="#faq">FAQ</a></nav>
 <div class="tools"><button id="theme" aria-label="Light theme" title="Theme" aria-pressed="false" data-icon="sun"></button>
 <button id="lang" aria-label="Language" title="English / Русский"><b>EN</b><span data-icon="down"></span></button>
 <a class="btn white" href="#waitlist"><span data-ru="Хочу доступ">Get early access</span><span data-icon="up"></span></a>
@@ -38,22 +38,41 @@
 <a href="#assistant" id="edit"><span data-ru="Править отчёт">Edit report</span><span data-icon="arrow"></span></a>
 </div></div>
 </section>
+<section class="wrap space" id="library">
+<div class="tourIntro"><div><small data-ru="Демо · тестовые данные">Incident replay · Sample data</small><h2 data-ru="Что случилось в <em>09:01?</em>">What broke at <em>09:01?</em></h2></div>
+<p data-ru="Выберите пик на графике, сравните ошибки за эту минуту и откройте пример лога в редакторе.">Select a peak to compare errors in the same minute. Open a sample log below to draft the report.</p></div>
+<div class="monitor">
+<div class="monitorHead"><strong data-icon="activity"><span data-ru="Ошибок в минуту">Errors per minute</span></strong><time>08:30 – 09:30 UTC</time></div>
+<div id="peaks"></div>
+<div id="plot">
+<div id="curves"></div>
+<div class="scale" aria-hidden="true"><span>80</span><span>60</span><span>40</span><span>20</span><span>0</span></div>
+<div id="cursor"><i></i><i></i><i></i></div><div id="inspect" aria-hidden="true"></div>
+<input type="range" min="0" max="60" step="1" id="seek">
+<div class="times" aria-hidden="true"><span>08:30</span><span>08:45</span><span>09:00</span><span>09:15</span><span>09:30</span></div>
+</div>
+<div id="scenarios"></div></div></section>
 <section class="space wrap" id="tour">
 <div class="tourIntro"><div><small data-ru="Прототип платформы">Workspace prototype</small>
 <h2 data-ru="Внутри Horzen">Inside Horzen</h2></div>
 <p data-ru="Проследите путь ошибки HZ-104 от сбоя в корзине до отчёта для команды. В макетах использованы тестовые данные.">Follow HZ-104 from a failed checkout to a report your team can review. These screens use sample data.</p></div>
 <div id="views" role="group" aria-label="Horzen"></div>
-<button id="screen" aria-haspopup="dialog"><img id="shot" src="inbox.png" width="1120" height="634" alt="Error inbox"><span data-icon="expand"></span></button>
+<button id="screen" aria-haspopup="dialog"><img id="shot" src="inbox.png?v=79605eb-1" width="1120" height="634" alt="Error inbox"><span data-icon="expand"></span></button>
 <p id="caption" aria-live="polite"></p>
 <dialog id="zoom"><form method="dialog"><b id="photoTitle"></b><span id="count"></span><button type="button" id="prevShot" data-icon="next"></button><button type="button" id="nextShot" data-icon="next"></button><button id="closeShot" autofocus data-icon="close"></button></form><div><img id="large" alt=""></div></dialog>
 </section>
 <section class="wrap space" id="guide"><small data-ru="Процесс">How it works</small><h2 data-ru="От лога до задачи">From stack trace to ticket.</h2><div id="steps"></div></section>
-<section class="wrap space splitBlock" id="library"><div><small data-ru="Примеры ошибок">Sample logs</small><h2 data-ru="С чего<br><em>начать проверку?</em>">What would you<br><em>check first?</em></h2><p data-ru="Выберите случай, чтобы открыть лог и черновик отчёта в редакторе.">Pick a failure to open its raw log and Markdown draft in the playground.</p></div><div id="scenarios"></div></section>
 <section class="wrap space" id="assistant"><h2 data-ru="Попробуйте <em>свой лог.</em>">Try <em>your own log.</em></h2>
 <p data-ru="Локальное демо по правилам. Данные остаются в браузере. Удалите секреты перед вставкой.">This demo uses local rules. Your logs stay in this browser. Remove secrets before pasting.</p>
 <div class="examples"><label><span data-icon="search"></span><input type="search" id="search" aria-label="Search sample logs"></label><div id="matches"></div></div>
-<div class="editor"><div><h3 data-ru="Сообщение об ошибке">Error message</h3><textarea id="input" maxlength="12000" aria-label="Error message" spellcheck="false"></textarea><div class="row"><button class="btn" id="build" data-ru="Создать отчёт">Build report</button><label class="file"><span data-ru="Загрузить лог">Import log</span><input id="file" type="file" accept=".txt,.log,.json,.md"></label></div></div>
-<div><h3 data-ru="Черновик Markdown">Markdown draft</h3><textarea id="output" aria-label="Markdown draft"></textarea><div class="row"><button class="btn" id="copy" data-ru="Копировать">Copy report</button><button class="export" data-icon="download"><span data-ru="Скачать .md">Export .md</span></button></div></div></div><p id="status" role="status"></p></section>
+<div class="editor">
+<div class="console"><div class="workTop"><h3 data-icon="terminal"><span data-ru="Лог ошибки">Error log</span></h3><label class="file" data-icon="upload"><span data-ru="Импорт">Import log</span><input id="file" type="file" accept=".txt,.log,.json,.md"></label></div>
+<div class="sourceBox"><pre id="paint" aria-hidden="true"></pre><textarea id="input" maxlength="12000" aria-label="Error message" spellcheck="false" autocapitalize="off"></textarea></div>
+<div class="row"><span id="lines"></span><button class="btn" id="build"><span data-ru="Создать отчёт">Build report</span><span data-icon="arrow"></span></button></div></div>
+<div class="document"><div class="workTop"><h3 data-icon="doc"><span data-ru="Отчёт">Report</span></h3><div id="mode"><button aria-pressed="true" data-ru="Просмотр">Preview</button><button aria-pressed="false">Markdown</button></div></div>
+<div id="rendered" tabindex="0"></div><textarea id="output" aria-label="Markdown draft" hidden></textarea>
+<div class="row"><button class="export" id="editorExport" data-icon="download"><span data-ru="Скачать .md">Export .md</span></button><button class="btn" id="copy"><span data-icon="copy"></span><span data-ru="Копировать">Copy report</span></button></div></div></div>
+<p id="status" role="status"></p></section>
 <section class="wrap space splitBlock" id="privacy">
 <div><small data-ru="Конфиденциальность">Privacy</small>
 <h2 data-ru="Ошибка видна.<br>Токен скрыт.">Keep the error.<br>Hide the token.</h2>

@@ -1,6 +1,6 @@
 (()=>{
  const canvas=document.getElementById('waves'),ctx=canvas.getContext('2d')
- let w,h,frame,last=0,visible=true
+ let w,h,frame,visible=true,previous
  const {sin,cos,exp}=Math
  function draw(t){
   ctx.clearRect(0,0,w,h)
@@ -43,18 +43,20 @@
    ctx.restore()
   }
  }
- function tick(now){
-  if(now-last>40){last=now;draw(now*.00045)}
-  frame=requestAnimationFrame(tick)
- }
  function refresh(){
   cancelAnimationFrame(frame)
-  if(!visible||document.hidden)return
-  const ratio=Math.min(devicePixelRatio,2)
-  w=canvas.clientWidth;h=canvas.clientHeight
-  canvas.width=w*ratio;canvas.height=h*ratio;ctx.scale(ratio,ratio)
-  draw(last*.00045)
-  if(!document.documentElement.classList.contains('still'))frame=requestAnimationFrame(tick)
+  const paused=!visible||document.hidden
+  canvas.style.animationPlayState=paused?'paused':'running'
+  if(paused)return
+  frame=requestAnimationFrame(()=>{
+   const ratio=Math.min(devicePixelRatio,1.5)
+   w=canvas.clientWidth;h=canvas.clientHeight
+   const state=[w,h,ratio,document.documentElement.classList.contains('light')].join('/')
+   if(state===previous)return
+   previous=state
+   canvas.width=w*ratio;canvas.height=h*ratio;ctx.scale(ratio,ratio)
+   draw(1.1)
+  })
  }
  new ResizeObserver(refresh).observe(canvas)
  new IntersectionObserver(([e])=>{visible=e.isIntersecting;refresh()}).observe(canvas)
