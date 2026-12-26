@@ -8,7 +8,7 @@
 <body id="top">
 <header><div class="wrap row">
 <a class="brand" href="#top"><img src="mark.svg" alt="">Horzen</a>
-<nav id="links"><a href="#product" data-ru="Продукт">Product</a><a href="#guide" data-ru="Как работает">How it works</a><a href="#assistant" data-ru="Редактор">Playground</a><a href="#faq">FAQ</a></nav>
+<nav id="links"><a href="#product" data-ru="Продукт">Product</a><a href="#tour" data-ru="Платформа">Platform</a><a href="#guide" data-ru="Как работает">How it works</a><a href="#assistant" data-ru="Редактор">Playground</a><a href="#faq">FAQ</a></nav>
 <div class="tools"><button id="theme" aria-label="Light theme" title="Theme" aria-pressed="false" data-icon="sun"></button>
 <button id="lang" aria-label="Language" title="English / Русский"><b>EN</b><span data-icon="down"></span></button>
 <a class="btn white" href="#waitlist"><span data-ru="Хочу доступ">Get early access</span><span data-icon="up"></span></a>
@@ -38,12 +38,23 @@
 <a href="#assistant" id="edit"><span data-ru="Править отчёт">Edit report</span><span data-icon="arrow"></span></a>
 </div></div>
 </section>
+<section class="space wrap" id="tour">
+<small data-ru="Макеты платформы">Platform preview</small>
+<h2 data-ru="Внутри <em>Horzen.</em>">Inside <em>Horzen.</em></h2>
+<p data-ru="Посмотрите, как команда сможет разобрать ошибку в корзине. Это макеты будущей платформы с тестовыми данными.">Follow a checkout failure through three concept screens of the planned workspace. All data is illustrative.</p>
+<div id="views"></div>
+<button id="screen" aria-haspopup="dialog"><img id="shot" src="inbox.png" width="1120" height="634" alt="Error inbox"><span data-icon="up"></span></button>
+<p id="caption" aria-live="polite"></p>
+<dialog id="zoom"><form method="dialog"><button autofocus><span data-ru="Закрыть">Close</span> ×</button></form><div><img id="large" alt=""></div></dialog>
+</section>
 <section class="wrap space" id="guide"><small data-ru="Процесс">How it works</small><h2 data-ru="От лога до задачи">From stack trace to ticket.</h2><div id="steps"></div></section>
+<section class="wrap space splitBlock" id="library"><div><small data-ru="Примеры ошибок">Sample logs</small><h2 data-ru="С чего<br><em>начать проверку?</em>">What would you<br><em>check first?</em></h2><p data-ru="Выберите случай, чтобы открыть лог и черновик отчёта в редакторе.">Pick a failure to open its raw log and Markdown draft in the playground.</p></div><div id="scenarios"></div></section>
 <section class="wrap space" id="assistant"><h2 data-ru="Попробуйте <em>свой лог.</em>">Try <em>your own log.</em></h2>
 <p data-ru="Локальное демо по правилам. Данные остаются в браузере. Удалите секреты перед вставкой.">This demo uses local rules. Your logs stay in this browser. Remove secrets before pasting.</p>
 <div class="examples"><label><span data-icon="search"></span><input type="search" id="search" aria-label="Search sample logs"></label><div id="matches"></div></div>
 <div class="editor"><div><h3 data-ru="Сообщение об ошибке">Error message</h3><textarea id="input" maxlength="12000" aria-label="Error message" spellcheck="false"></textarea><div class="row"><button class="btn" id="build" data-ru="Создать отчёт">Build report</button><label class="file"><span data-ru="Загрузить лог">Import log</span><input id="file" type="file" accept=".txt,.log,.json,.md"></label></div></div>
 <div><h3 data-ru="Черновик Markdown">Markdown draft</h3><textarea id="output" aria-label="Markdown draft"></textarea><div class="row"><button class="btn" id="copy" data-ru="Копировать">Copy report</button><button class="export" data-icon="download"><span data-ru="Скачать .md">Export .md</span></button></div></div></div><p id="status" role="status"></p></section>
+<section class="wrap space splitBlock" id="privacy"><div><small data-ru="Перед отправкой">Before you share</small><h2 data-ru="Что увидит <em>команда?</em>">What will your<br><em>team see?</em></h2><p data-ru="Демо скрывает некоторые адреса почты и токены прямо в браузере. Проверяйте отчёт вручную — правила могут пропустить секреты.">The demo masks common email addresses and tokens in your browser. Always check the draft yourself. A pattern can miss a secret.</p></div><div class="mask"><strong data-ru="Фрагмент лога">Log excerpt</strong><pre id="excerpt"></pre><button id="redact" class="btn ghost" aria-pressed="true"></button></div></section>
 <section id="faq" class="wrap space"><h2 data-ru="Частые вопросы">Developer FAQ.</h2><div id="questions"></div></section>
 <section id="waitlist"><div class="wrap"><h2 data-ru="Ранний доступ к Horzen">Get early access to Horzen.</h2><p data-ru="Чтобы запросить приглашение, отправьте нам письмо.">Send us an email to request an invite for your team.</p><a class="btn" id="mail"><span data-ru="Написать нам">Request an invite</span><span data-icon="up"></span></a></div></section>
 </main><footer class="wrap row"><a href="#top" class="brand"><img src="mark.svg" alt="">Horzen</a><a id="email"></a><button id="motion" aria-pressed="true" data-icon="activity"><span data-ru="Анимация">Motion</span></button><a href="#top" data-ru="Наверх ↑">Back to top ↑</a></footer>

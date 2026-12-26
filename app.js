@@ -190,14 +190,68 @@ function searchExamples(){
  if(!$('matches').childElementCount)$('matches').textContent=tr('No matching examples','Примеры не найдены')
 }
 $('search').oninput=searchExamples
+const screens=[
+ ['inbox','Error inbox','Список ошибок','Spot the spike in checkout errors and open HZ-104 to investigate.','На графике виден всплеск ошибок. Открываем HZ-104, чтобы разобраться в сбое.'],
+ ['trace','Trace explorer','Стек вызовов','Jump from the failed checkout to getTotal in cart.ts, line 47.','Находим место сбоя в функции getTotal — строка 47 файла cart.ts.'],
+ ['report','Report editor','Редактор отчёта','Add verified reproduction steps and expected behavior before copying the report.','Добавляем проверенные шаги и ожидаемое поведение перед копированием отчёта.']
+]
+let view=0
+function showScreen(i){
+ view=i
+ const [file,en,r,caption,description]=screens[i]
+ group('views',i)
+ $('shot').alt=tr(en,r)
+ $('shot').src=file+'.png'
+ $('screen').ariaLabel=tr('Enlarge ','Увеличить — ')+tr(en,r)
+ $('caption').textContent=tr(caption,description)
+ animate($('shot'),[{opacity:.35,transform:'translateY(9px)'},{opacity:1,transform:'none'}],430)
+}
+$('screen').onclick=()=>{
+ $('large').src=$('shot').src
+ $('large').alt=$('shot').alt
+ $('zoom').ariaLabel=$('shot').alt
+ $('zoom').showModal()
+ $('large').parentElement.scrollLeft=0
+}
+$('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()}
+const excerpt='POST /checkout   500\nuser=demo@example.com\ntoken=example_only'
+function maskExample(active){
+ $('redact').setAttribute('aria-pressed',active)
+ $('redact').textContent=active?tr('Show sample input','Показать исходный пример'):tr('Mask sample data','Скрыть данные')
+ $('excerpt').textContent=active?scrub(excerpt):excerpt
+ animate($('excerpt'),[{opacity:.3},{opacity:1}],350)
+}
+$('redact').onclick=()=>maskExample($('redact').getAttribute('aria-pressed')!=='true')
+function tourLabels(){
+ $('views').replaceChildren(...screens.map(([,en,r],i)=>{
+  const button=document.createElement('button')
+  button.innerHTML=icon(['grid','code','doc'][i])+tr(en,r)
+  button.onclick=()=>showScreen(i)
+  return button
+ }))
+ showScreen(view)
+ maskExample($('redact').getAttribute('aria-pressed')==='true')
+ $('scenarios').replaceChildren(...titles.map(([en,r],i)=>{
+  const button=document.createElement('button')
+  button.innerHTML='<small>'+['TypeError','HTTP 413','HTTP 503'][i]+'</small><strong>'+tr(en,r)+'</strong>'+icon('arrow')
+  button.onclick=()=>{
+   if(!loadExample(i))return
+   $('assistant').scrollIntoView()
+   $('input').focus({preventScroll:true})
+  }
+  return button
+ }))
+}
+
 function translate(){
+ tourLabels()
  $('search').placeholder=tr('Search sample logs','Поиск по примерам')
  searchExamples()
  root.lang=ru?'ru':'en';$('lang').firstElementChild.textContent=ru?'RU':'EN'
  document.querySelectorAll('[data-ru]').forEach(el=>{el.dataset.en??=el.innerHTML;el.innerHTML=ru?el.dataset.ru:el.dataset.en})
 
  const k=ru?2:0
- $('steps').innerHTML=steps.map((s,i)=>`<article><b>0${i+1}</b><h3>${s[k]}</h3><p>${s[k+1]}</p></article>`).join('')
+ $('steps').innerHTML=steps.map((s,i)=>`<article><b>0${i+1}</b><div class="mini" aria-hidden="true">${icon(['terminal','search','doc'][i])}<div>${['TypeError','cart.ts:47:12','HZ-104.md'][i]}<div class="streak"></div></div></div><h3>${s[k]}</h3><p>${s[k+1]}</p></article>`).join('')
  $('questions').innerHTML=faq.map(s=>`<details><summary>${s[k]}</summary><p>${s[k+1]}</p></details>`).join('')
 }
 $('lang').onclick=()=>{const unchanged=$('output').value===draft($('input').value);ru=!ru;translate();select(index,false);if(unchanged)$('output').value=draft($('input').value);$('status').textContent=''}
